@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>绩优预估收入测算</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #34495e;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-calculate:hover {
+            background: linear-gradient(to right, #2980b9, #1f639b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(41, 128, 185, 0.3);
+        }
+        
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 8px;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+        
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .result-title {
+            color: #2c3e50;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-label {
+            color: #6c757d;
+        }
+        
+        .result-value {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .total-income {
+            font-size: 24px;
+            color: #27ae60;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed #ced4da;
+        }
+        
+        .formula-section {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #fff8e1;
+            border-radius: 8px;
+            border-left: 5px solid #ff9800;
+        }
+        
+        .formula-title {
+            color: #e65100;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        .formula-content {
+            color: #5d4037;
+            line-height: 1.6;
+        }
+        
+        .formula-code {
+            background-color: #f5f5f5;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+            border-left: 3px solid #4caf50;
+        }
+        
+        .note {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        .warning-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3e0;
+            border-radius: 8px;
+            border-left: 5px solid #ff9800;
+        }
+        
+        .warning-title {
+            color: #e65100;
+            font-size: 16px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        
+        .warning-content {
+            color: #5d4037;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .error {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .data-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+        
+        .info-text {
+            font-size: 12px;
+            color: #28a745;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        
+        .info-text.error {
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>绩优预估收入测算</h1>
+        
+        <div class="form-group">
+            <label for="employeeId">工号</label>
+            <input type="text" id="employeeId" placeholder="请输入您的工号（如：H1800DLOHS）" onblur="loadEmployeeData()">
+            <div class="error" id="employeeIdError">请输入有效的工号</div>
+            <div class="data-info">输入工号后，系统将自动加载该工号的上月业绩数据</div>
+            <div class="info-text" id="employeeDataInfo" style="display: none;">✓ 已加载工号数据</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="newPremiumTarget">本月新保目标（元）</label>
+            <input type="number" id="newPremiumTarget" placeholder="请输入本月新保目标金额" min="0">
+            <div class="error" id="newPremiumError">请输入有效的本月新保目标</div>
+        </div>
+        
+        <div class="form-group">
+            <label for="renewalRate">本月续保率目标（%）</label>
+            <input type="number" id="renewalRate" placeholder="请输入续保率目标（0-100）" min="0" max="100" step="0.1">
+            <div class="error" id="renewalRateError">请输入0-100之间的续保率</div>
+        </div>
+        
+        <div class="form-group">
+            <label>上月业绩数据（自动加载）</label>
+            <div class="data-info">工号对应的上月应续保费和星级已自动加载</div>
+            <div class="info-text" id="performanceDataInfo" style="display: none;"></div>
+        </div>
+        
+        <button class="btn-calculate" onclick="calculateIncome()">
+            本月预估收入测算
+        </button>
+        
+        <div class="result-container" id="resultContainer">
+            <div class="result-title">
+                预估收入测算结果
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">工号：</span>
+                <span class="result-value" id="resultEmployeeId">-</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">本月新保目标：</span>
+                <span class="result-value" id="resultNewPremium">- 元</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">本月续保率目标：</span>
+                <span class="result-value" id="resultRenewalRate">- %</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">上月星级达成：</span>
+                <span class="result-value" id="resultStarLevel">- 星</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">上月应续保费：</span>
+                <span class="result-value" id="resultRenewalBase">- 元</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">星级权益系数：</span>
+                <span class="result-value" id="resultStarCoefficient">-</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">预估基础佣金：</span>
+                <span class="result-value" id="baseCommission">- 元</span>
+            </div>
+            
+            <div class="result-item">
+                <span class="result-label">星级权益收入：</span>
+                <span class="result-value" id="starIncome">- 元</span>
+            </div>
+            
+            <div class="total-income" id="totalIncome">0.00 元</div>
+        </div>
+        
+        <div class="formula-section">
+            <div class="formula-title">
+                计算公式说明
+            </div>
+            <div class="formula-content">
+                <p><strong>计算公式：</strong></p>
+                <div class="formula-code">
+                    预估收入测算 = (新保目标 + 续保率 × 应续保费) × 15%基础佣金 + (新保目标 + 续保率 × 应续保费) × 星级权益系数
+                </div>
+                <p><strong>参数说明：</strong></p>
+                <ul>
+                    <li><strong>新保目标</strong>：本月新保险业务的保费目标金额</li>
+                    <li><strong>续保率</strong>：本月续保率目标（百分比转换为小数，如90%输入为90）</li>
+                    <li><strong>应续保费</strong>：上月应续保费基数（来自上月业绩达成数据）</li>
+                    <li><strong>15%基础佣金</strong>：基础佣金比例</li>
+                    <li><strong>星级权益系数</strong>：根据上月星级达成情况确定的系数（来自上月业绩达成数据，自动根据星级计算）</li>
+                </ul>
+                <p class="note">注：上月星级达成和上月应续保费数据来源于上月业绩达成附件，输入工号后自动加载。</p>
+            </div>
+        </div>
+        
+        <div class="warning-section">
+            <div class="warning-title">补充说明</div>
+            <div class="warning-content">
+                该测算仅考虑星级权益系数，未考虑月度方案、特别奖励、竞赛奖励等其他激励政策，计算结果供参考，实际收入以公司最终核算为准。
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 星级系数数据 - 根据您提供的星级系数规则
+        const starCoefficients = {
+            0: 0, 1: 0, 2: 0, 3: 0.02, 4: 0.02, 5: 0.02,
+            6: 0.03, 7: 0.03, 8: 0.03, 9: 0.05, 10: 0.05,
+            11: 0.05, 12: 0.05, 13: 0.05, 14: 0.05, 15: 0.05,
+            16: 0.05, 17: 0.05, 18: 0.05, 19: 0.05, 20: 0.05,
+            21: 0.05, 22: 0.05, 23: 0.05, 24: 0.05, 25: 0.05,
+            26: 0.05, 27: 0.05, 28: 0.05, 29: 0.05, 30: 0.05,
+            31: 0.05, 32: 0.05, 33: 0.05, 34: 0.05, 35: 0.05,
+            36: 0.05, 37: 0.05, 38: 0.05, 39: 0.05, 40: 0.05,
+            41: 0.05, 42: 0.05, 43: 0.05, 44: 0.05, 45: 0.05,
+            46: 0.05, 47: 0.05, 48: 0.05, 49: 0.05, 50: 0.05
+        };
+        
+        // 上月业绩数据 - 根据您提供的"上月业绩达成.xlsx"整理的229条记录
+       const employeePerformanceData = {
+    "代理人工号": { renewalBase: NaN, starLevel: NaN },
+    "H1800DLOHS": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLOH6": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLOEC": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLNLS": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLNLE": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLNFP": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLN8E": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLN83": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLN07": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMX4": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMNA": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMM1": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMLT": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMG6": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLMDD": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLM0N": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLLBU": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLL18": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLL14": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLK5I": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLK5F": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLK4A": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLJTG": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLJIS": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLIYI": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLIUH": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLIQ9": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLIAM": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLGFF": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLG25": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLDY4": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLDOL": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLC4U": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLBUT": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLB52": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLATA": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLAOT": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLAO8": { renewalBase: 10000, starLevel: 1 },
+    "H1800DLANH": { renewalBase: 10000, starLevel: 2 },
+    "H1800DLA1S": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL9DN": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL94H": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL900": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL8YD": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL8R4": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL7JC": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL6RL": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL6NN": { renewalBase: 10000, starLevel: 3 },
+    "H1800DL6MW": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL6K9": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL6JI": { renewalBase: 10000, starLevel: 4 },
+    "H1800DL6FS": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL68I": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL60J": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL5E6": { renewalBase: 10000, starLevel: 3 },
+    "H1800DL5B6": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL4OE": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL4K8": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL4IE": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL4ES": { renewalBase: 10000, starLevel: 4 },
+    "H1800DL3XG": { renewalBase: 10000, starLevel: 4 },
+    "H1800DL3RT": { renewalBase: 10000, starLevel: 1 },
+    "H1800DL37R": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL2PY": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL1U7": { renewalBase: 10000, starLevel: 2 },
+    "H1800DL0I0": { renewalBase: 10000, starLevel: 4 },
+    "H1800DL0D8": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKZP2": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKYX3": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKYOS": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKYE7": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKY43": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKXML": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKWRD": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKWHK": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKV77": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKUR5": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKTSW": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKTJC": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKTBC": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKSJU": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKS3Z": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKRHR": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKRF8": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKR9L": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKR8Z": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKR6N": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKR6M": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKQQP": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKQF7": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKQ23": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKPFL": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKP8A": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKP6E": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKP67": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKP4Q": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKOEN": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKNXE": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKNLY": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKNAO": { renewalBase: 10000, starLevel: 3 },
+    "H1800DKN4S": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKMXC": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKMRZ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKMLR": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKMFO": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKMCQ": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKMAX": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKM9X": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKKTY": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKKSB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKKS6": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKKDS": { renewalBase: 10000, starLevel: 7 },
+    "H1800DKK4K": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKJMC": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKJ10": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKI8L": { renewalBase: 10000, starLevel: 5 },
+    "H1800DKGTW": { renewalBase: 10000, starLevel: 7 },
+    "H1800DKGSR": { renewalBase: 10000, starLevel: 3 },
+    "H1800DKGFL": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKG7X": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKG4S": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKF4N": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKEVQ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKENS": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKEKC": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKE9K": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKDVU": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKDTO": { renewalBase: 10000, starLevel: 10 },
+    "H1800DKDJQ": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKDJ4": { renewalBase: 10000, starLevel: 6 },
+    "H1800DKDJ0": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKDD4": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKD29": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKD1T": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKCUA": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKCPQ": { renewalBase: 10000, starLevel: 7 },
+    "H1800DKCH6": { renewalBase: 10000, starLevel: 3 },
+    "H1800DKCDQ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKCDP": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKC6O": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKBDM": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKBDG": { renewalBase: 10000, starLevel: 10 },
+    "H1800DKAZZ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DKAJY": { renewalBase: 10000, starLevel: 1 },
+    "H1800DKAJT": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKAF5": { renewalBase: 10000, starLevel: 4 },
+    "H1800DKA5F": { renewalBase: 10000, starLevel: 8 },
+    "H1800DKA2C": { renewalBase: 10000, starLevel: 7 },
+    "H1800DK9UP": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK9TT": { renewalBase: 10000, starLevel: 11 },
+    "H1800DK9T9": { renewalBase: 10000, starLevel: 11 },
+    "H1800DK9N8": { renewalBase: 10000, starLevel: 6 },
+    "H1800DK9H2": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK98G": { renewalBase: 10000, starLevel: 7 },
+    "H1800DK98C": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK91F": { renewalBase: 10000, starLevel: 7 },
+    "H1800DK8Q6": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK8LG": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK8ID": { renewalBase: 10000, starLevel: 7 },
+    "H1800DK8I5": { renewalBase: 10000, starLevel: 11 },
+    "H1800DK870": { renewalBase: 10000, starLevel: 5 },
+    "H1800DK854": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK84R": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK84Q": { renewalBase: 10000, starLevel: 5 },
+    "H1800DK84B": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK7BU": { renewalBase: 10000, starLevel: 5 },
+    "H1800DK77T": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK70X": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK701": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK6SK": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK6QA": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK6Q2": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK6ID": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK6GT": { renewalBase: 10000, starLevel: 3 },
+    "H1800DK6GB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK5X6": { renewalBase: 10000, starLevel: 10 },
+    "H1800DK5Q1": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK5L5": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK58R": { renewalBase: 10000, starLevel: 13 },
+    "H1800DK53I": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK4V2": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK4SP": { renewalBase: 10000, starLevel: 8 },
+    "H1800DK4JJ": { renewalBase: 10000, starLevel: 13 },
+    "H1800DK3Y6": { renewalBase: 10000, starLevel: 3 },
+    "H1800DK3X3": { renewalBase: 10000, starLevel: 13 },
+    "H1800DK3SF": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK3KQ": { renewalBase: 10000, starLevel: 13 },
+    "H1800DK3EG": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK2R1": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK2QA": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK2PQ": { renewalBase: 10000, starLevel: 5 },
+    "H1800DK2I9": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK2FN": { renewalBase: 10000, starLevel: 2 },
+    "H1800DK2FL": { renewalBase: 10000, starLevel: 7 },
+    "H1800DK2AB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK24G": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK23A": { renewalBase: 10000, starLevel: 12 },
+    "H1800DK1XA": { renewalBase: 10000, starLevel: 11 },
+    "H1800DK1Q1": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK1P2": { renewalBase: 10000, starLevel: 14 },
+    "H1800DK1JB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK0Z0": { renewalBase: 10000, starLevel: 4 },
+    "H1800DK0YQ": { renewalBase: 10000, starLevel: 3 },
+    "H1800DK0V3": { renewalBase: 10000, starLevel: 14 },
+    "H1800DK0RM": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK0P2": { renewalBase: 10000, starLevel: 1 },
+    "H1800DK0EE": { renewalBase: 10000, starLevel: 10 },
+    "H1800DK04D": { renewalBase: 10000, starLevel: 14 },
+    "H1800DJZNA": { renewalBase: 10000, starLevel: 12 },
+    "H1800DJYW8": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJYQA": { renewalBase: 10000, starLevel: 11 },
+    "H1800DJYPJ": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJYP2": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJYM0": { renewalBase: 10000, starLevel: 9 },
+    "H1800DJYHB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJYEC": { renewalBase: 10000, starLevel: 10 },
+    "H1800DJY3H": { renewalBase: 10000, starLevel: 14 },
+    "H1800DJXRJ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJXJ0": { renewalBase: 10000, starLevel: 5 },
+    "H1800DJXDV": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJX8J": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJX4Q": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJWWD": { renewalBase: 10000, starLevel: 16 },
+    "H1800DJWTQ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJWP0": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJWMC": { renewalBase: 10000, starLevel: 3 },
+    "H1800DJW0E": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJVWA": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJVT7": { renewalBase: 10000, starLevel: 16 },
+    "H1800DJV4S": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJUXU": { renewalBase: 10000, starLevel: 16 },
+    "H1800DJUTD": { renewalBase: 10000, starLevel: 8 },
+    "H1800DJUHO": { renewalBase: 10000, starLevel: 17 },
+    "H1800DJUDR": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJU5T": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJU4K": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJTY8": { renewalBase: 10000, starLevel: 23 },
+    "H1800DJTV5": { renewalBase: 10000, starLevel: 9 },
+    "H1800DJTKQ": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJSXG": { renewalBase: 10000, starLevel: 12 },
+    "H1800DJSXA": { renewalBase: 10000, starLevel: 15 },
+    "H1800DJSX4": { renewalBase: 10000, starLevel: 7 },
+    "H1800DJS7E": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJS6O": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJRZY": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJQVM": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJQD6": { renewalBase: 10000, starLevel: 14 },
+    "H1800DJQ87": { renewalBase: 10000, starLevel: 18 },
+    "H1800DJPUC": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJP7R": { renewalBase: 10000, starLevel: 14 },
+    "H1800DJOGW": { renewalBase: 10000, starLevel: 15 },
+    "H1800DJOB9": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJO1J": { renewalBase: 10000, starLevel: 8 },
+    "H1800DJO16": { renewalBase: 10000, starLevel: 16 },
+    "H1800DJO10": { renewalBase: 10000, starLevel: 18 },
+    "H1800DJNLQ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJNLE": { renewalBase: 10000, starLevel: 19 },
+    "H1800DJLTW": { renewalBase: 10000, starLevel: 18 },
+    "H1800DJLTV": { renewalBase: 10000, starLevel: 6 },
+    "H1800DJLS9": { renewalBase: 10000, starLevel: 5 },
+    "H1800DJLR5": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJLM3": { renewalBase: 10000, starLevel: 19 },
+    "H1800DJL9H": { renewalBase: 10000, starLevel: 23 },
+    "H1800DJKZ9": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJKCI": { renewalBase: 10000, starLevel: 23 },
+    "H1800DJK45": { renewalBase: 10000, starLevel: 17 },
+    "H1800DJHWB": { renewalBase: 10000, starLevel: 21 },
+    "H1800DJHKH": { renewalBase: 10000, starLevel: 17 },
+    "H1800DJHJI": { renewalBase: 10000, starLevel: 20 },
+    "H1800DJHHK": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJERP": { renewalBase: 10000, starLevel: 8 },
+    "H1800DJEK3": { renewalBase: 10000, starLevel: 21 },
+    "H1800DJCBW": { renewalBase: 10000, starLevel: 21 },
+    "H1800DJBJH": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJB84": { renewalBase: 10000, starLevel: 19 },
+    "H1800DJAYV": { renewalBase: 10000, starLevel: 4 },
+    "H1800DJAYI": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJA46": { renewalBase: 10000, starLevel: 5 },
+    "H1800DJA3W": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJ8N9": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJ7VW": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJ7RN": { renewalBase: 10000, starLevel: 6 },
+    "H1800DJ7KO": { renewalBase: 10000, starLevel: 5 },
+    "H1800DJ7EH": { renewalBase: 10000, starLevel: 1 },
+    "H1800DJ6OW": { renewalBase: 10000, starLevel: 23 },
+    "H1800DJ6C9": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJ3IU": { renewalBase: 10000, starLevel: 2 },
+    "H1800DJ16D": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIZTS": { renewalBase: 10000, starLevel: 4 },
+    "H1800DIZMU": { renewalBase: 10000, starLevel: 2 },
+    "H1800DIXU3": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIXBS": { renewalBase: 10000, starLevel: 16 },
+    "H1800DIVXN": { renewalBase: 10000, starLevel: 18 },
+    "H1800DIUBV": { renewalBase: 10000, starLevel: 1 },
+    "H1800DISWR": { renewalBase: 10000, starLevel: 1 },
+    "H1800DISW9": { renewalBase: 10000, starLevel: 23 },
+    "H1800DIRZJ": { renewalBase: 10000, starLevel: 11 },
+    "H1800DIPJ3": { renewalBase: 10000, starLevel: 8 },
+    "H1800DIPFQ": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIPFP": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPFD": { renewalBase: 10000, starLevel: 9 },
+    "H1800DIPE5": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPDR": { renewalBase: 10000, starLevel: 23 },
+    "H1800DIPDP": { renewalBase: 10000, starLevel: 23 },
+    "H1800DIPDE": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPBR": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPCD": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPC5": { renewalBase: 10000, starLevel: 23 },
+    "H1800DIPAW": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPAO": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIPAE": { renewalBase: 10000, starLevel: 23 },
+    "H1800DIPA6": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIP9Q": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIP9T": { renewalBase: 10000, starLevel: 4 },
+    "H1800DIP9O": { renewalBase: 10000, starLevel: 2 },
+    "H1800DIO8I": { renewalBase: 10000, starLevel: 1 },
+    "H1800DINZ8": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIMZG": { renewalBase: 10000, starLevel: 19 },
+    "H1800DIM9Z": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIKOP": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIIUT": { renewalBase: 10000, starLevel: 12 },
+    "H1800DIHQE": { renewalBase: 10000, starLevel: 16 },
+    "H1800DIHJ2": { renewalBase: 10000, starLevel: 24 },
+    "H1800DIH3W": { renewalBase: 10000, starLevel: 12 },
+    "H1800DIGXZ": { renewalBase: 10000, starLevel: 17 },
+    "H1800DIGDK": { renewalBase: 10000, starLevel: 20 },
+    "H1800DIG1G": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIF6O": { renewalBase: 10000, starLevel: 2 },
+    "H1800DIEUU": { renewalBase: 10000, starLevel: 1 },
+    "H1800DIDJJ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DHUWL": { renewalBase: 10000, starLevel: 24 },
+    "H1800DHN1Q": { renewalBase: 10000, starLevel: 2 },
+    "H1800DHFT7": { renewalBase: 10000, starLevel: 18 },
+    "H1800DHFED": { renewalBase: 10000, starLevel: 19 },
+    "H1800DHAEC": { renewalBase: 10000, starLevel: 2 },
+    "H1800DHAE3": { renewalBase: 10000, starLevel: 1 },
+    "H1800DHAC5": { renewalBase: 10000, starLevel: 23 },
+    "H1800DHACZ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DHA85": { renewalBase: 10000, starLevel: 22 },
+    "H1800DH841": { renewalBase: 10000, starLevel: 17 },
+    "H1800DH64C": { renewalBase: 10000, starLevel: 1 },
+    "H1800DH4CG": { renewalBase: 10000, starLevel: 14 },
+    "H1800DH2U2": { renewalBase: 10000, starLevel: 7 },
+    "H1800DH1IC": { renewalBase: 10000, starLevel: 1 },
+    "H1800DH1A0": { renewalBase: 10000, starLevel: 2 },
+    "H1800DGUZQ": { renewalBase: 10000, starLevel: 5 },
+    "H1800DGR35": { renewalBase: 10000, starLevel: 20 },
+    "H1800DGQJ4": { renewalBase: 10000, starLevel: 2 },
+    "H1800DGP66": { renewalBase: 10000, starLevel: 1 },
+    "H1800DGNFN": { renewalBase: 10000, starLevel: 21 },
+    "H1800DGN27": { renewalBase: 10000, starLevel: 24 },
+    "H1800DGMUF": { renewalBase: 10000, starLevel: 10 },
+    "H1800DGM37": { renewalBase: 10000, starLevel: 2 },
+    "H1800DGKXX": { renewalBase: 10000, starLevel: 2 },
+    "H1800DGKEB": { renewalBase: 10000, starLevel: 1 },
+    "H1800DGJTG": { renewalBase: 10000, starLevel: 4 },
+    "H1800DGJHY": { renewalBase: 10000, starLevel: 4 },
+    "H1800DGHDA": { renewalBase: 10000, starLevel: 21 },
+    "H1800DGG59": { renewalBase: 10000, starLevel: 17 },
+    "H1800DGDEG": { renewalBase: 10000, starLevel: 2 },
+    "H1800DGBTV": { renewalBase: 10000, starLevel: 17 },
+    "H1800DGB0Y": { renewalBase: 10000, starLevel: 23 },
+    "H1800DG5PY": { renewalBase: 10000, starLevel: 24 },
+    "H1800DFXG6": { renewalBase: 10000, starLevel: 2 },
+    "H1800DFXG2": { renewalBase: 10000, starLevel: 24 },
+    "H1800DFTW7": { renewalBase: 10000, starLevel: 23 },
+    "H1800DFHLX": { renewalBase: 10000, starLevel: 23 },
+    "H1800DFGKQ": { renewalBase: 10000, starLevel: 2 },
+    "H1800DFETP": { renewalBase: 10000, starLevel: 24 },
+    "H1800DF0EX": { renewalBase: 10000, starLevel: 1 },
+    "H1800DD3LF": { renewalBase: 10000, starLevel: 2 },
+    "H1800DAM9Y": { renewalBase: 10000, starLevel: 23 },
+    "H1800DALJ1": { renewalBase: 10000, starLevel: 17 },
+    "H1800DAJRT": { renewalBase: 10000, starLevel: 2 },
+    "H1800DA2QJ": { renewalBase: 10000, starLevel: 4 },
+    "H1800D9YWL": { renewalBase: 10000, starLevel: 18 },
+    "H1800D94OJ": { renewalBase: 10000, starLevel: 24 },
+    "H1800D8U51": { renewalBase: 10000, starLevel: 23 },
+    "H1800D8E0A": { renewalBase: 10000, starLevel: 23 },
+    "H1800D7VDB": { renewalBase: 10000, starLevel: 4 },
+    "H1800D7I61": { renewalBase: 10000, starLevel: 1 },
+    "H1800D7GS8": { renewalBase: 10000, starLevel: 4 },
+    "H1800D7DOP": { renewalBase: 10000, starLevel: 2 },
+    "H1800D6VD7": { renewalBase: 10000, starLevel: 24 },
+    "H1800D6TKD": { renewalBase: 10000, starLevel: 19 },
+    "H1800D6SPA": { renewalBase: 10000, starLevel: 24 },
+    "H1800D6QX7": { renewalBase: 10000, starLevel: 24 },
+    "H1800D5UDL": { renewalBase: 10000, starLevel: 2 },
+    "H1800D5O78": { renewalBase: 10000, starLevel: 4 },
+    "H1800D3JGZ": { renewalBase: 10000, starLevel: 2 },
+    "H1800D33O4": { renewalBase: 10000, starLevel: 5 },
+    "H1800D2T36": { renewalBase: 10000, starLevel: 8 },
+    "H1800D2MG7": { renewalBase: 10000, starLevel: 24 },
+    "H1800D1ZEB": { renewalBase: 10000, starLevel: 16 },
+    "H1800D14M5": { renewalBase: 10000, starLevel: 24 },
+    "H1800D0DU4": { renewalBase: 10000, starLevel: 23 },
+    "H1800CD6KP": { renewalBase: 10000, starLevel: 23 },
+};
+        
+        // 存储当前工号的业绩数据
+        let currentEmployeeData = null;
+        
+        // 加载工号对应的业绩数据
+        function loadEmployeeData() {
+            const employeeId = document.getElementById('employeeId').value.trim();
+            const employeeDataInfo = document.getElementById('employeeDataInfo');
+            const performanceDataInfo = document.getElementById('performanceDataInfo');
+            
+            if (!employeeId) {
+                employeeDataInfo.style.display = 'none';
+                employeeDataInfo.textContent = '';
+                performanceDataInfo.style.display = 'none';
+                performanceDataInfo.textContent = '';
+                currentEmployeeData = null;
+                return;
+            }
+            
+            // 查找工号对应的数据
+            const employeeData = employeePerformanceData[employeeId];
+            
+            if (employeeData) {
+                currentEmployeeData = employeeData;
+                employeeDataInfo.textContent = '✓ 已加载工号数据';
+                employeeDataInfo.style.display = 'block';
+                employeeDataInfo.className = 'info-text';
+                
+                performanceDataInfo.textContent = `上月应续保费：${employeeData.renewalBase.toLocaleString()}元，上月星级：${employeeData.starLevel}星`;
+                performanceDataInfo.style.display = 'block';
+                performanceDataInfo.className = 'info-text';
+            } else {
+                employeeDataInfo.textContent = '✗ 未找到该工号的业绩数据';
+                employeeDataInfo.style.display = 'block';
+                employeeDataInfo.className = 'info-text error';
+                performanceDataInfo.style.display = 'none';
+                currentEmployeeData = null;
+            }
+        }
+        
+        // 计算预估收入
+        function calculateIncome() {
+            // 获取输入值
+            const employeeId = document.getElementById('employeeId').value.trim();
+            const newPremiumTarget = parseFloat(document.getElementById('newPremiumTarget').value);
+            const renewalRate = parseFloat(document.getElementById('renewalRate').value);
+            
+            // 验证输入
+            let isValid = true;
+            
+            // 验证工号
+            if (!employeeId) {
+                document.getElementById('employeeIdError').textContent = '请输入工号';
+                document.getElementById('employeeIdError').classList.add('show');
+                isValid = false;
+            } else if (!currentEmployeeData) {
+                document.getElementById('employeeIdError').textContent = '未找到该工号的业绩数据';
+                document.getElementById('employeeIdError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('employeeIdError').classList.remove('show');
+            }
+            
+            // 验证新保目标
+            if (isNaN(newPremiumTarget) || newPremiumTarget < 0) {
+                document.getElementById('newPremiumError').textContent = '请输入有效的本月新保目标';
+                document.getElementById('newPremiumError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('newPremiumError').classList.remove('show');
+            }
+            
+            // 验证续保率
+            if (isNaN(renewalRate) || renewalRate < 0 || renewalRate > 100) {
+                document.getElementById('renewalRateError').textContent = '请输入0-100之间的续保率';
+                document.getElementById('renewalRateError').classList.add('show');
+                isValid = false;
+            } else {
+                document.getElementById('renewalRateError').classList.remove('show');
+            }
+            
+            if (!isValid) {
+                // 如果有错误，隐藏结果区域
+                document.getElementById('resultContainer').classList.remove('show');
+                return;
+            }
+            
+            // 获取工号对应的业绩数据
+            const employeeData = currentEmployeeData;
+            const renewalBase = employeeData.renewalBase;
+            const starLevel = employeeData.starLevel;
+            
+            // 获取星级系数
+            const starCoefficient = starCoefficients[starLevel] || 0;
+            
+            // 计算各项收入
+            const commissionRate = 0.15; // 15%基础佣金
+            
+            // 基础佣金
+            const baseCommission = (newPremiumTarget + (renewalRate / 100) * renewalBase) * commissionRate;
+            
+            // 星级权益收入
+            const starIncome = (newPremiumTarget + (renewalRate / 100) * renewalBase) * starCoefficient;
+            
+            // 总收入
+            const totalIncome = baseCommission + starIncome;
+            
+            // 显示结果
+            document.getElementById('resultEmployeeId').textContent = employeeId;
+            document.getElementById('resultNewPremium').textContent = newPremiumTarget.toLocaleString() + ' 元';
+            document.getElementById('resultRenewalRate').textContent = renewalRate.toFixed(1) + ' %';
+            document.getElementById('resultStarLevel').textContent = starLevel + ' 星';
+            document.getElementById('resultRenewalBase').textContent = renewalBase.toLocaleString() + ' 元';
+            document.getElementById('resultStarCoefficient').textContent = starCoefficient.toFixed(3);
+            document.getElementById('baseCommission').textContent = baseCommission.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' 元';
+            document.getElementById('starIncome').textContent = starIncome.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' 元';
+            document.getElementById('totalIncome').textContent = totalIncome.toLocaleString(undefined, {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' 元';
+            
+            // 显示结果容器
+            document.getElementById('resultContainer').classList.add('show');
+        }
+        
+        // 初始化页面时设置示例值便于测试
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置示例值
+            document.getElementById('employeeId').value = 'H1800DLOHS';
+            document.getElementById('newPremiumTarget').value = '50000';
+            document.getElementById('renewalRate').value = '85';
+            
+            // 加载示例工号的数据
+            loadEmployeeData();
+            
+            // 添加回车键触发计算
+            document.getElementById('employeeId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateIncome();
+            });
+            
+            document.getElementById('newPremiumTarget').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateIncome();
+            });
+            
+            document.getElementById('renewalRate').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') calculateIncome();
+            });
+        });
+    </script>
+</body>
+</html>
